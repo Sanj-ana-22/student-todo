@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student To-Do App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>📚 My Student To-Do List</h1>
+
+        <!-- Pudhu task add panna form -->
+        <form action="/add" method="POST" class="add-form">
+            <input type="text" name="task" placeholder="Pudhu task-a inga type pannu..." required>
+            <button type="submit">Add Task</button>
+        </form>
+
+        <!-- Ella tasks-um inga varum -->
+        <ul>
+            {% for task in tasks %}
+            <li class="{% if task[2] == 1 %}done{% endif %}">
+                <span>{{ task[1] }}</span>
+                <div>
+                    {% if task[2] == 0 %}
+                    <a href="/complete/{{ task[0] }}" class="btn complete">✅ Done</a>
+                    {% endif %}
+                    <a href="/delete/{{ task[0] }}" class="btn delete">🗑️ Delete</a>
+                </div>
+            </li>
+            {% else %}
+            <p class="empty">Innum task-e illa! Mela pudhusa add pannu 👆</p>
+            {% endfor %}
+        </ul>
+    </div>
+</body>
+</html>
