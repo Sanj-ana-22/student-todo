@@ -3,71 +3,57 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tasks</title>
+    <title>Tasks — Student To-Do</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<main class="page">
-
-    <!-- Header: date + progress -->
-    <header class="head">
-        <p class="meta">
-            <span>{{ today }}</span>
-            <span class="meta-sep">/</span>
-            <span>{{ counts.completed }}/{{ counts.all }} done</span>
-        </p>
-        <h1>Tasks</h1>
+<div class="wrap">
+    <header>
+        <p class="date">{{ today }}</p>
+        <div class="head-row">
+            <h1>Today's Tasks</h1>
+            <span class="pill">{{ counts.completed }}/{{ counts.all }} done</span>
+        </div>
+        <div class="progress"><div class="bar" style="width: {{ percent }}%"></div></div>
+        <p class="sub">{{ counts.pending }} pending · {{ counts.completed }} completed · {{ percent }}% done</p>
     </header>
 
-    <!-- Add task -->
     <form class="add" action="{{ url_for('add') }}" method="POST">
         <input type="hidden" name="filter" value="{{ current_filter }}">
-        <input type="text" name="task" placeholder="Write a task…" autocomplete="off" aria-label="New task" required>
-        <button type="submit">Add</button>
+        <input type="text" name="task" placeholder="What needs to be done?" autocomplete="off" required>
+        <button type="submit">+ Add Task</button>
     </form>
 
-    <!-- Filter tabs -->
-    <nav class="tabs" aria-label="Filter tasks">
-        <a href="{{ url_for('index', filter='all') }}"
-           class="{% if current_filter == 'all' %}active{% endif %}">All ({{ counts.all }})</a>
-        <a href="{{ url_for('index', filter='pending') }}"
-           class="{% if current_filter == 'pending' %}active{% endif %}">Pending ({{ counts.pending }})</a>
-        <a href="{{ url_for('index', filter='completed') }}"
-           class="{% if current_filter == 'completed' %}active{% endif %}">Completed ({{ counts.completed }})</a>
+    <nav class="tabs">
+        <a href="{{ url_for('index', filter='all') }}" class="{% if current_filter=='all' %}active{% endif %}">All <b>{{ counts.all }}</b></a>
+        <a href="{{ url_for('index', filter='pending') }}" class="{% if current_filter=='pending' %}active{% endif %}">Pending <b>{{ counts.pending }}</b></a>
+        <a href="{{ url_for('index', filter='completed') }}" class="{% if current_filter=='completed' %}active{% endif %}">Completed <b>{{ counts.completed }}</b></a>
     </nav>
 
-    <!-- Task list -->
     {% if tasks %}
     <ul class="list">
         {% for task in tasks %}
-        <!-- task[0] = id, task[1] = text, task[2] = done (0 or 1) -->
-        <li class="row {% if task[2] == 1 %}done{% endif %}">
-
-            {% if task[2] == 1 %}
-                <span class="box checked" aria-label="Completed"></span>
+        <li class="row {% if task[2]==1 %}done{% endif %}">
+            {% if task[2]==1 %}
+            <span class="check checked">✓</span>
             {% else %}
-                <a class="box" href="{{ url_for('complete', id=task[0], filter=current_filter) }}"
-                   title="Mark as done" aria-label="Mark as done"></a>
+            <a class="check" href="{{ url_for('complete', id=task[0], filter=current_filter) }}"></a>
             {% endif %}
-
             <span class="text">{{ task[1] }}</span>
-
-            <a class="delete" href="{{ url_for('delete', id=task[0], filter=current_filter) }}">Delete</a>
+            <a class="del" href="{{ url_for('delete', id=task[0], filter=current_filter) }}">Delete</a>
         </li>
         {% endfor %}
     </ul>
-
     {% else %}
-    <p class="empty">
-        {% if current_filter == 'pending' %}Nothing pending.
-        {% elif current_filter == 'completed' %}Nothing completed yet.
-        {% else %}No tasks yet. Add one above.{% endif %}
-    </p>
+    <div class="empty">
+        <p class="empty-title">No tasks here</p>
+        <p class="empty-sub">Add your first task above to get started.</p>
+    </div>
     {% endif %}
 
-</main>
+    <footer>Student To-Do App • Built with Flask + SQLite</footer>
+</div>
 </body>
 </html>
