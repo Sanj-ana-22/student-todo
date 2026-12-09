@@ -3,144 +3,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Taskly – Student Productivity</title>
+    <title>Tasks</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<div class="app">
+<main class="page">
 
-    <!-- ========== SIDEBAR ========== -->
-    <aside class="sidebar">
-        <div class="brand">
-            <div class="brand-logo">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </div>
-            <div>
-                <div class="brand-name">Taskly</div>
-                <div class="brand-sub">Student workspace</div>
-            </div>
-        </div>
+    <!-- Header: date + progress -->
+    <header class="head">
+        <p class="meta">
+            <span>{{ today }}</span>
+            <span class="meta-sep">/</span>
+            <span>{{ counts.completed }}/{{ counts.all }} done</span>
+        </p>
+        <h1>Tasks</h1>
+    </header>
 
-        <nav class="side-nav">
-            <div class="side-label">Tasks</div>
+    <!-- Add task -->
+    <form class="add" action="{{ url_for('add') }}" method="POST">
+        <input type="hidden" name="filter" value="{{ current_filter }}">
+        <input type="text" name="task" placeholder="Write a task…" autocomplete="off" aria-label="New task" required>
+        <button type="submit">Add</button>
+    </form>
 
-            <a href="{{ url_for('index', filter='all') }}"
-               class="side-link {% if current_filter == 'all' %}active{% endif %}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>
-                <span>All Tasks</span>
-                <span class="badge">{{ counts.all }}</span>
-            </a>
+    <!-- Filter tabs -->
+    <nav class="tabs" aria-label="Filter tasks">
+        <a href="{{ url_for('index', filter='all') }}"
+           class="{% if current_filter == 'all' %}active{% endif %}">All ({{ counts.all }})</a>
+        <a href="{{ url_for('index', filter='pending') }}"
+           class="{% if current_filter == 'pending' %}active{% endif %}">Pending ({{ counts.pending }})</a>
+        <a href="{{ url_for('index', filter='completed') }}"
+           class="{% if current_filter == 'completed' %}active{% endif %}">Completed ({{ counts.completed }})</a>
+    </nav>
 
-            <a href="{{ url_for('index', filter='pending') }}"
-               class="side-link {% if current_filter == 'pending' %}active{% endif %}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span>Pending</span>
-                <span class="badge">{{ counts.pending }}</span>
-            </a>
+    <!-- Task list -->
+    {% if tasks %}
+    <ul class="list">
+        {% for task in tasks %}
+        <!-- task[0] = id, task[1] = text, task[2] = done (0 or 1) -->
+        <li class="row {% if task[2] == 1 %}done{% endif %}">
 
-            <a href="{{ url_for('index', filter='completed') }}"
-               class="side-link {% if current_filter == 'completed' %}active{% endif %}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                <span>Completed</span>
-                <span class="badge">{{ counts.completed }}</span>
-            </a>
-        </nav>
-
-        <div class="progress-card">
-            <div class="progress-top">
-                <span>Your progress</span>
-                <strong>{{ percent }}%</strong>
-            </div>
-            <div class="progress-track">
-                <div class="progress-fill" style="width: {{ percent }}%"></div>
-            </div>
-            <p class="progress-text">{{ counts.completed }} of {{ counts.all }} tasks done</p>
-        </div>
-    </aside>
-
-    <!-- ========== MAIN CONTENT ========== -->
-    <main class="main">
-        <header class="page-header">
-            <p class="date">{{ today }}</p>
-            <h1>
-                {% if current_filter == 'pending' %}Pending Tasks
-                {% elif current_filter == 'completed' %}Completed Tasks
-                {% else %}All Tasks{% endif %}
-            </h1>
-            <p class="subtitle">Stay focused and tick things off one at a time.</p>
-        </header>
-
-        <!-- Add task -->
-        <form class="add-form" action="{{ url_for('add') }}" method="POST">
-            <input type="hidden" name="filter" value="{{ current_filter }}">
-            <svg class="add-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            <input type="text" name="task" placeholder="Add a new task, e.g. Finish chemistry assignment" autocomplete="off" required>
-            <button type="submit">Add Task</button>
-        </form>
-
-        <!-- Filter tabs -->
-        <div class="tabs">
-            <a href="{{ url_for('index', filter='all') }}" class="tab {% if current_filter == 'all' %}active{% endif %}">All <span>{{ counts.all }}</span></a>
-            <a href="{{ url_for('index', filter='pending') }}" class="tab {% if current_filter == 'pending' %}active{% endif %}">Pending <span>{{ counts.pending }}</span></a>
-            <a href="{{ url_for('index', filter='completed') }}" class="tab {% if current_filter == 'completed' %}active{% endif %}">Completed <span>{{ counts.completed }}</span></a>
-        </div>
-
-        <!-- Task list -->
-        {% if tasks %}
-        <ul class="task-list">
-            {% for t in tasks %}
-            <!-- t[0] = id, t[1] = task text, t[2] = done (0 or 1) -->
-            <li class="task-card {% if t[2] == 1 %}done{% endif %}">
-                <div class="check">
-                    {% if t[2] == 1 %}
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    {% endif %}
-                </div>
-
-                <div class="task-body">
-                    <span class="task-text">{{ t[1] }}</span>
-                    <span class="status {% if t[2] == 1 %}status-done{% else %}status-pending{% endif %}">
-                        {% if t[2] == 1 %}Completed{% else %}Pending{% endif %}
-                    </span>
-                </div>
-
-                <div class="actions">
-                    {% if t[2] == 0 %}
-                    <a class="btn btn-complete" href="{{ url_for('complete', id=t[0], filter=current_filter) }}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                        Done
-                    </a>
-                    {% endif %}
-                    <a class="btn btn-delete" href="{{ url_for('delete', id=t[0], filter=current_filter) }}" title="Delete task" aria-label="Delete task">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-                    </a>
-                </div>
-            </li>
-            {% endfor %}
-        </ul>
-
-        {% else %}
-        <!-- Empty state -->
-        <div class="empty">
-            <div class="empty-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>
-            </div>
-            {% if current_filter == 'pending' %}
-                <h3>You're all caught up</h3>
-                <p>No pending tasks. Enjoy the free time or add something new.</p>
-            {% elif current_filter == 'completed' %}
-                <h3>Nothing completed yet</h3>
-                <p>Finished tasks will show up here. Go tick one off!</p>
+            {% if task[2] == 1 %}
+                <span class="box checked" aria-label="Completed"></span>
             {% else %}
-                <h3>No tasks yet</h3>
-                <p>Add your first task above to start planning your day.</p>
+                <a class="box" href="{{ url_for('complete', id=task[0], filter=current_filter) }}"
+                   title="Mark as done" aria-label="Mark as done"></a>
             {% endif %}
-        </div>
-        {% endif %}
-    </main>
-</div>
+
+            <span class="text">{{ task[1] }}</span>
+
+            <a class="delete" href="{{ url_for('delete', id=task[0], filter=current_filter) }}">Delete</a>
+        </li>
+        {% endfor %}
+    </ul>
+
+    {% else %}
+    <p class="empty">
+        {% if current_filter == 'pending' %}Nothing pending.
+        {% elif current_filter == 'completed' %}Nothing completed yet.
+        {% else %}No tasks yet. Add one above.{% endif %}
+    </p>
+    {% endif %}
+
+</main>
 </body>
 </html>
