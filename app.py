@@ -1,9 +1,11 @@
 from flask import Flask, render_template, request, redirect, url_for
+from datetime import datetime
 import sqlite3
 
 app = Flask(__name__)
 
-# Database create pannurom
+
+# Create the database table if it does not exist yet
 def init_db():
     conn = sqlite3.connect('todo.db')
     c = conn.cursor()
@@ -16,29 +18,65 @@ def init_db():
 
 init_db()
 
-# Home page - ella tasks-um kaatu
+
+# Home page - shows tasks, optionally filtered (NEW: filter feature)
 @app.route('/')
 def index():
+    # ?filter=all | pending | completed  (defaults to "all")
+    current_filter = request.args.get('filter', 'all')
+
     conn = sqlite3.connect('todo.db')
     c = conn.cursor()
-    c.execute('SELECT * FROM tasks')
-    tasks = c.fetchall()
-    conn.close()
-    return render_template('index.html', tasks=tasks)
 
-# Pudhu task add pannu
+    # Pick the SQL query based on the selected filter.
+    # Pending tasks first, newest tasks on top.
+    if current_filter == 'pending':
+        c.execute('SELECT * FROM tasks WHERE done = 0 ORDER BY id DESC')
+    elif current_filter == 'completed':
+        c.execute('SELECT * FROM tasks WHERE done = 1 ORDER BY id DESC')
+    else:
+        current_filter = 'all'
+        c.execute('SELECT * FROM tasks ORDER BY done ASC, id DESC')
+    tasks = c.fetchall()
+
+    # Counts for the sidebar badges and the progress bar
+    c.execute('SELECT COUNT(*) FROM tasks')
+    total = c.fetchone()[0]
+    c.execute('SELECT COUNT(*) FROM tasks WHERE done = 1')
+    completed = c.fetchone()[0]
+    conn.close()
+
+    counts = {
+        'all': total,
+        'pending': total - completed,
+        'completed': completed,
+    }
+    percent = round(completed / total * 100) if total > 0 else 0
+    today = datetime.now().strftime('%A, %d %B')
+
+    return render_template('index.html',
+                           tasks=tasks,
+                           current_filter=current_filter,
+                           counts=counts,
+                           percent=percent,
+                           today=today)
+
+
+# Add a new task
 @app.route('/add', methods=['POST'])
 def add():
     task = request.form['task']
     if task.strip() != "":
         conn = sqlite3.connect('todo.db')
         c = conn.cursor()
-        c.execute('INSERT INTO tasks (task) VALUES (?)', (task,))
+        c.execute('INSERT INTO tasks (task) VALUES (?)', (task.strip(),))
         conn.commit()
         conn.close()
-    return redirect(url_for('index'))
+    # Stay on the same filter tab after adding
+    return redirect(url_for('index', filter=request.form.get('filter', 'all')))
 
-# Task-a mudinjiduchu nu tick pannu
+
+# Mark a task as completed
 @app.route('/complete/<int:id>')
 def complete(id):
     conn = sqlite3.connect('todo.db')
@@ -46,9 +84,10 @@ def complete(id):
     c.execute('UPDATE tasks SET done = 1 WHERE id = ?', (id,))
     conn.commit()
     conn.close()
-    return redirect(url_for('index'))
+    return redirect(url_for('index', filter=request.args.get('filter', 'all')))
 
-# Task-a delete pannu
+
+# Delete a task
 @app.route('/delete/<int:id>')
 def delete(id):
     conn = sqlite3.connect('todo.db')
@@ -56,7 +95,8 @@ def delete(id):
     c.execute('DELETE FROM tasks WHERE id = ?', (id,))
     conn.commit()
     conn.close()
-    return redirect(url_for('index'))
+    return redirect(url_for('index', filter=request.args.get('filter', 'all')))
+
 
 if __name__ == '__main__':
     app.run(debug=True)

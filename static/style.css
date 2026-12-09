@@ -1,91 +1,290 @@
+/* =========================================================
+   Taskly – Student To-Do Dashboard
+   1. Variables  2. Layout  3. Sidebar  4. Main  5. Tasks
+   6. Empty state  7. Responsive
+   ========================================================= */
+
+/* ---------- 1. VARIABLES (change colours in one place) ---------- */
+:root {
+    --bg: #f5f6fa;
+    --surface: #ffffff;
+    --border: #e6e8f0;
+    --text: #1c2033;
+    --muted: #7a8097;
+
+    --primary: #5b5bf0;
+    --primary-dark: #4747d6;
+    --primary-soft: #eeeefe;
+
+    --success: #17a673;
+    --success-soft: #e5f7f0;
+    --warning: #d9822b;
+    --warning-soft: #fdf1e3;
+    --danger: #e5484d;
+    --danger-soft: #fdecec;
+
+    --sidebar: #14172b;
+    --sidebar-text: #a7adc6;
+
+    --radius: 14px;
+    --shadow-sm: 0 1px 2px rgba(20, 23, 43, 0.05);
+    --shadow-md: 0 8px 24px rgba(20, 23, 43, 0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
 body {
-    font-family: Arial, sans-serif;
-    background: #f0f2f5;
-    margin: 0;
-    padding: 20px;
+    font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
 }
 
-.container {
-    max-width: 600px;
-    margin: 0 auto;
-    background: white;
-    padding: 25px;
+a { text-decoration: none; color: inherit; }
+svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+/* ---------- 2. LAYOUT ---------- */
+.app { display: flex; min-height: 100vh; }
+
+/* ---------- 3. SIDEBAR ---------- */
+.sidebar {
+    width: 270px;
+    background: var(--sidebar);
+    color: var(--sidebar-text);
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; padding: 0 8px; }
+
+.brand-logo {
+    width: 40px; height: 40px;
     border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    background: linear-gradient(135deg, #7c7cff, var(--primary));
+    display: grid; place-items: center;
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(91, 91, 240, 0.45);
+}
+.brand-logo svg { width: 20px; height: 20px; }
+.brand-name { color: #fff; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
+.brand-sub { font-size: 12px; color: var(--sidebar-text); }
+
+.side-nav { display: flex; flex-direction: column; gap: 4px; }
+.side-label {
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 0 12px 8px;
+    color: #6a7092;
 }
 
-h1 {
-    text-align: center;
-    color: #1a73e8;
+.side-link {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    font-size: 14px; font-weight: 500;
+    transition: background 0.2s ease, color 0.2s ease;
 }
+.side-link span:nth-child(2) { flex: 1; }
+.side-link:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+.side-link.active { background: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(91, 91, 240, 0.35); }
 
+.badge {
+    font-size: 12px; font-weight: 600;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2px 9px;
+    border-radius: 999px;
+}
+.side-link.active .badge { background: rgba(255, 255, 255, 0.25); }
+
+.progress-card {
+    margin-top: auto;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius);
+    padding: 16px;
+}
+.progress-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px; }
+.progress-top strong { color: #fff; }
+.progress-track { height: 8px; background: rgba(255, 255, 255, 0.1); border-radius: 999px; overflow: hidden; }
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #7c7cff, #34d3a0);
+    border-radius: 999px;
+    transition: width 0.6s ease;
+}
+.progress-text { font-size: 12px; margin-top: 10px; }
+
+/* ---------- 4. MAIN CONTENT ---------- */
+.main { flex: 1; padding: 40px 48px; max-width: 920px; width: 100%; margin: 0 auto; }
+
+.page-header { margin-bottom: 28px; }
+.date { font-size: 13px; font-weight: 500; color: var(--primary); text-transform: uppercase; letter-spacing: 0.06em; }
+.page-header h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; margin: 4px 0; }
+.subtitle { color: var(--muted); font-size: 15px; }
+
+/* Add task bar */
 .add-form {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 8px 8px 16px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-
-.add-form input {
-    flex: 1;
-    padding: 12px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-size: 16px;
+.add-form:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-soft);
 }
-
+.add-icon { color: var(--muted); }
+.add-form input[type="text"] {
+    flex: 1; border: none; outline: none; background: transparent;
+    font: inherit; font-size: 15px; color: var(--text);
+    padding: 10px 0;
+}
+.add-form input::placeholder { color: #a3a8bd; }
 .add-form button {
-    background: #1a73e8;
-    color: white;
-    border: none;
-    padding: 12px 20px;
-    border-radius: 8px;
+    font: inherit; font-size: 14px; font-weight: 600;
+    background: var(--primary); color: #fff;
+    border: none; border-radius: 10px;
+    padding: 11px 20px;
     cursor: pointer;
-    font-size: 16px;
+    transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+.add-form button:hover { background: var(--primary-dark); box-shadow: 0 6px 14px rgba(91, 91, 240, 0.35); }
+.add-form button:active { transform: scale(0.97); }
+
+/* Filter tabs */
+.tabs {
+    display: inline-flex; gap: 4px;
+    background: #eceef5;
+    padding: 4px;
+    border-radius: 12px;
+    margin: 28px 0 20px;
+}
+.tab {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px;
+    border-radius: 9px;
+    font-size: 14px; font-weight: 500;
+    color: var(--muted);
+    transition: all 0.2s ease;
+}
+.tab span { font-size: 12px; background: rgba(0, 0, 0, 0.06); padding: 1px 8px; border-radius: 999px; }
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+.tab.active span { background: var(--primary-soft); color: var(--primary); }
+
+/* ---------- 5. TASK CARDS ---------- */
+.task-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+
+.task-card {
+    display: flex; align-items: center; gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+    animation: fadeUp 0.35s ease both;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.task-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: #d6d9e8; }
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
-.add-form button:hover {
-    background: #1557b0;
+/* Round checkbox-style circle */
+.check {
+    width: 24px; height: 24px;
+    border: 2px solid #c8ccdd;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    color: #fff;
 }
+.check svg { width: 13px; height: 13px; }
 
-ul {
-    list-style: none;
-    padding: 0;
-}
+.task-body { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.task-text { font-size: 15px; font-weight: 500; word-break: break-word; }
 
-li {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #f8f9fa;
-    padding: 12px;
-    margin-bottom: 10px;
-    border-radius: 8px;
-}
+.status { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+.status-pending { background: var(--warning-soft); color: var(--warning); }
+.status-done { background: var(--success-soft); color: var(--success); }
 
-li.done span {
-    text-decoration: line-through;
-    color: #888;
-}
+/* Completed-task styling */
+.task-card.done { background: #fafbfc; }
+.task-card.done .check { background: var(--success); border-color: var(--success); }
+.task-card.done .task-text { color: #9aa0b5; text-decoration: line-through; text-decoration-color: #c3c7d8; }
 
+/* Buttons */
+.actions { display: flex; align-items: center; gap: 8px; }
 .btn {
-    text-decoration: none;
-    padding: 6px 10px;
-    border-radius: 6px;
-    font-size: 14px;
-    margin-left: 5px;
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 9px;
+    transition: all 0.2s ease;
 }
+.btn svg { width: 15px; height: 15px; }
 
-.complete {
-    background: #e6f4ea;
-    color: #137333;
-}
+.btn-complete { background: var(--success-soft); color: var(--success); }
+.btn-complete:hover { background: var(--success); color: #fff; }
 
-.delete {
-    background: #fce8e6;
-    color: #a50e0e;
-}
+.btn-delete { padding: 8px; color: var(--muted); }
+.btn-delete:hover { background: var(--danger-soft); color: var(--danger); }
 
+/* ---------- 6. EMPTY STATE ---------- */
 .empty {
     text-align: center;
-    color: #888;
+    background: var(--surface);
+    border: 2px dashed var(--border);
+    border-radius: 18px;
+    padding: 56px 24px;
+}
+.empty-icon {
+    width: 72px; height: 72px;
+    margin: 0 auto 18px;
+    border-radius: 20px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: grid; place-items: center;
+}
+.empty-icon svg { width: 34px; height: 34px; }
+.empty h3 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.empty p { color: var(--muted); font-size: 14px; }
+
+/* ---------- 7. RESPONSIVE ---------- */
+@media (max-width: 860px) {
+    .app { flex-direction: column; }
+
+    /* Sidebar becomes a slim top bar */
+    .sidebar {
+        width: 100%; height: auto; position: static;
+        padding: 16px 20px; gap: 0;
+        flex-direction: row; align-items: center;
+    }
+    .side-nav, .progress-card { display: none; }
+
+    .main { padding: 28px 20px 40px; }
+    .page-header h1 { font-size: 26px; }
+}
+
+@media (max-width: 560px) {
+    .tabs { display: flex; }
+    .tab { flex: 1; justify-content: center; padding: 8px 6px; font-size: 13px; }
+
+    .add-form { flex-wrap: wrap; padding: 12px; }
+    .add-icon { display: none; }
+    .add-form input[type="text"] { flex: 1 1 100%; }
+    .add-form button { width: 100%; }
+
+    .task-card { flex-wrap: wrap; }
+    .actions { width: 100%; justify-content: flex-end; }
 }
