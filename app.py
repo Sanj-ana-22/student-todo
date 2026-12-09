@@ -1,13 +1,16 @@
 from flask import Flask, render_template, request, redirect, url_for
-from datetime import datetime
 import sqlite3
+import os
+import tempfile
+from datetime import datetime
+
+DB_PATH = os.path.join(tempfile.gettempdir(), 'todo.db')
 
 app = Flask(__name__)
 
-
 # Create the database table if it does not exist yet
 def init_db():
-    conn = sqlite3.connect('todo.db')
+    conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute('''CREATE TABLE IF NOT EXISTS tasks
                  (id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -18,14 +21,13 @@ def init_db():
 
 init_db()
 
-
 # Home page - shows tasks, optionally filtered (NEW: filter feature)
 @app.route('/')
 def index():
     # ?filter=all | pending | completed  (defaults to "all")
     current_filter = request.args.get('filter', 'all')
 
-    conn = sqlite3.connect('todo.db')
+    conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
 
     # Pick the SQL query based on the selected filter.
@@ -61,13 +63,12 @@ def index():
                            percent=percent,
                            today=today)
 
-
 # Add a new task
 @app.route('/add', methods=['POST'])
 def add():
     task = request.form['task']
     if task.strip() != "":
-        conn = sqlite3.connect('todo.db')
+        conn = sqlite3.connect(DB_PATH)
         c = conn.cursor()
         c.execute('INSERT INTO tasks (task) VALUES (?)', (task.strip(),))
         conn.commit()
@@ -75,28 +76,25 @@ def add():
     # Stay on the same filter tab after adding
     return redirect(url_for('index', filter=request.form.get('filter', 'all')))
 
-
 # Mark a task as completed
 @app.route('/complete/<int:id>')
 def complete(id):
-    conn = sqlite3.connect('todo.db')
+    conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute('UPDATE tasks SET done = 1 WHERE id = ?', (id,))
     conn.commit()
     conn.close()
     return redirect(url_for('index', filter=request.args.get('filter', 'all')))
 
-
 # Delete a task
 @app.route('/delete/<int:id>')
 def delete(id):
-    conn = sqlite3.connect('todo.db')
+    conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute('DELETE FROM tasks WHERE id = ?', (id,))
     conn.commit()
     conn.close()
     return redirect(url_for('index', filter=request.args.get('filter', 'all')))
-
 
 if __name__ == '__main__':
     app.run(debug=True)
