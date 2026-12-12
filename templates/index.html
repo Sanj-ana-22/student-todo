@@ -1,59 +1,195 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tasks — Student To-Do</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+    <title>The Study Desk</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<div class="wrap">
-    <header>
-        <p class="date">{{ today }}</p>
-        <div class="head-row">
-            <h1>Today's Tasks</h1>
-            <span class="pill">{{ counts.completed }}/{{ counts.all }} done</span>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <div>
+                <h2>study desk<span>.</span></h2>
+                <p>YOUR PERSONAL PLANNER</p>
+            </div>
         </div>
-        <div class="progress"><div class="bar" style="width: {{ percent }}%"></div></div>
-        <p class="sub">{{ counts.pending }} pending · {{ counts.completed }} completed · {{ percent }}% done</p>
-    </header>
 
-    <form class="add" action="{{ url_for('add') }}" method="POST">
-        <input type="hidden" name="filter" value="{{ current_filter }}">
-        <input type="text" name="task" placeholder="What needs to be done?" autocomplete="off" required>
-        <button type="submit">+ Add Task</button>
-    </form>
+        <div class="sidebar-label">YOUR WORKSPACE</div>
 
-    <nav class="tabs">
-        <a href="{{ url_for('index', filter='all') }}" class="{% if current_filter=='all' %}active{% endif %}">All <b>{{ counts.all }}</b></a>
-        <a href="{{ url_for('index', filter='pending') }}" class="{% if current_filter=='pending' %}active{% endif %}">Pending <b>{{ counts.pending }}</b></a>
-        <a href="{{ url_for('index', filter='completed') }}" class="{% if current_filter=='completed' %}active{% endif %}">Completed <b>{{ counts.completed }}</b></a>
-    </nav>
+        <nav class="filters">
+            <a href="{{ url_for('index', filter='all') }}"
+               class="filter-link {% if current_filter == 'all' %}active{% endif %}">
+                <span>▤</span> All tasks
+                <span class="count">{{ counts.all }}</span>
+            </a>
 
-    {% if tasks %}
-    <ul class="list">
-        {% for task in tasks %}
-        <li class="row {% if task[2]==1 %}done{% endif %}">
-            {% if task[2]==1 %}
-            <span class="check checked">✓</span>
-            {% else %}
-            <a class="check" href="{{ url_for('complete', id=task[0], filter=current_filter) }}"></a>
-            {% endif %}
-            <span class="text">{{ task[1] }}</span>
-            <a class="del" href="{{ url_for('delete', id=task[0], filter=current_filter) }}">Delete</a>
-        </li>
-        {% endfor %}
-    </ul>
-    {% else %}
-    <div class="empty">
-        <p class="empty-title">No tasks here</p>
-        <p class="empty-sub">Add your first task above to get started.</p>
-    </div>
-    {% endif %}
+            <a href="{{ url_for('index', filter='pending') }}"
+               class="filter-link {% if current_filter == 'pending' %}active{% endif %}">
+                <span>◷</span> To do
+                <span class="count">{{ counts.pending }}</span>
+            </a>
 
-    <footer>Student To-Do App • Built with Flask + SQLite</footer>
+            <a href="{{ url_for('index', filter='completed') }}"
+               class="filter-link {% if current_filter == 'completed' %}active{% endif %}">
+                <span>✓</span> Completed
+                <span class="count">{{ counts.completed }}</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="quote-mark">“</div>
+            <p>A little progress each day adds up to big results.</p>
+            <span>YOUR DAILY REMINDER</span>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <span>MY PERSONAL SPACE</span>
+            <span class="today-date">{{ today }}</span>
+        </header>
+
+        <section class="welcome">
+            <div>
+                <p class="eyebrow">A FRESH PAGE, A NEW CHANCE</p>
+                <h1>Make today<br> <em>count.</em></h1>
+                <p class="welcome-text">
+                    One task at a time. You've got this.
+                </p>
+            </div>
+
+            <div class="progress-card">
+                <div class="progress-heading">
+                    <span>YOUR PROGRESS</span>
+                    <span>{{ percent }}%</span>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill" style="width: {{ percent }}%"></div>
+                </div>
+
+                <p>{{ counts.completed }} of {{ counts.all }} tasks completed</p>
+                <div class="progress-note">Keep showing up for yourself.</div>
+            </div>
+        </section>
+
+        <section class="add-section">
+            <div>
+                <h2>What's on your mind?</h2>
+                <p>Write it down. Get it done.</p>
+            </div>
+
+            <form action="{{ url_for('add') }}" method="POST" class="add-form">
+                <input type="hidden" name="filter" value="{{ current_filter }}">
+                <input
+                    type="text"
+                    name="task"
+                    placeholder="Add a task, assignment or reminder..."
+                    required
+                    autocomplete="off"
+                >
+                <button type="submit">＋ Add task</button>
+            </form>
+        </section>
+
+        <section class="task-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">YOUR DAY, YOUR PACE</p>
+
+                    {% if current_filter == 'pending' %}
+                        <h2>Things to do<span>.</span></h2>
+                    {% elif current_filter == 'completed' %}
+                        <h2>Look what you've done<span>.</span></h2>
+                    {% else %}
+                        <h2>Your task list<span>.</span></h2>
+                    {% endif %}
+                </div>
+
+                <span class="task-total">
+                    {{ tasks|length }} TASK{% if tasks|length != 1 %}S{% endif %}
+                </span>
+            </div>
+
+            <div class="task-list">
+
+                {% for task in tasks %}
+                <div class="task-item {% if task[2] == 1 %}is-completed{% endif %}">
+
+                    <div class="task-status">
+                        {% if task[2] == 1 %}
+                            <span class="check-circle">✓</span>
+                        {% else %}
+                            <span class="empty-circle"></span>
+                        {% endif %}
+                    </div>
+
+                    <div class="task-details">
+                        <p class="task-name">{{ task[1] }}</p>
+                        <span class="task-label">
+                            {% if task[2] == 1 %}
+                                COMPLETED
+                            {% else %}
+                                IN PROGRESS
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="task-actions">
+                        {% if task[2] == 0 %}
+                        <a class="done-btn"
+                           href="{{ url_for('complete', id=task[0], filter=current_filter) }}">
+                            ✓ Done
+                        </a>
+                        {% endif %}
+
+                        <a class="delete-btn"
+                           href="{{ url_for('delete', id=task[0], filter=current_filter) }}"
+                           aria-label="Delete task">
+                            ×
+                        </a>
+                    </div>
+
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        {% if current_filter == 'completed' %}
+                            ✦
+                        {% else %}
+                            ☀
+                        {% endif %}
+                    </div>
+
+                    {% if current_filter == 'pending' %}
+                        <h3>You're all caught up!</h3>
+                        <p>No pending tasks. Enjoy the breathing room.</p>
+                    {% elif current_filter == 'completed' %}
+                        <h3>Your wins will show up here.</h3>
+                        <p>Complete a task and come back to see it.</p>
+                    {% else %}
+                        <h3>A blank page.</h3>
+                        <p>Add your first task and make today count.</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+            </div>
+        </section>
+
+        <footer>
+            MADE FOR YOUR LITTLE EVERYDAY WINS <span>✳</span>
+        </footer>
+
+    </main>
 </div>
+
 </body>
 </html>
