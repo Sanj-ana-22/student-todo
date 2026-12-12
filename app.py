@@ -8,7 +8,6 @@ DB_PATH = os.path.join(tempfile.gettempdir(), 'todo.db')
 
 app = Flask(__name__)
 
-# Create the database table if it does not exist yet
 def init_db():
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
@@ -21,17 +20,14 @@ def init_db():
 
 init_db()
 
-# Home page - shows tasks, optionally filtered (NEW: filter feature)
+# Home page 
 @app.route('/')
 def index():
-    # ?filter=all | pending | completed  (defaults to "all")
     current_filter = request.args.get('filter', 'all')
 
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
 
-    # Pick the SQL query based on the selected filter.
-    # Pending tasks first, newest tasks on top.
     if current_filter == 'pending':
         c.execute('SELECT * FROM tasks WHERE done = 0 ORDER BY id DESC')
     elif current_filter == 'completed':
@@ -41,7 +37,6 @@ def index():
         c.execute('SELECT * FROM tasks ORDER BY done ASC, id DESC')
     tasks = c.fetchall()
 
-    # Counts for the sidebar badges and the progress bar
     c.execute('SELECT COUNT(*) FROM tasks')
     total = c.fetchone()[0]
     c.execute('SELECT COUNT(*) FROM tasks WHERE done = 1')
@@ -63,7 +58,6 @@ def index():
                            percent=percent,
                            today=today)
 
-# Add a new task
 @app.route('/add', methods=['POST'])
 def add():
     task = request.form['task']
@@ -73,10 +67,8 @@ def add():
         c.execute('INSERT INTO tasks (task) VALUES (?)', (task.strip(),))
         conn.commit()
         conn.close()
-    # Stay on the same filter tab after adding
     return redirect(url_for('index', filter=request.form.get('filter', 'all')))
 
-# Mark a task as completed
 @app.route('/complete/<int:id>')
 def complete(id):
     conn = sqlite3.connect(DB_PATH)
@@ -86,7 +78,6 @@ def complete(id):
     conn.close()
     return redirect(url_for('index', filter=request.args.get('filter', 'all')))
 
-# Delete a task
 @app.route('/delete/<int:id>')
 def delete(id):
     conn = sqlite3.connect(DB_PATH)
